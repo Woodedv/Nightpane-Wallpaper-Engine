@@ -1,0 +1,12 @@
+{
+  "name": "Pulse",
+  "description": "A music visualiser that reacts to whatever your PC is playing",
+  "properties": {
+    "style": { "order": 1, "type": "combo", "text": "Style", "value": "ring", "options": [
+      { "label": "Ring", "value": "ring" }, { "label": "Bars", "value": "bars" } ] },
+    "color1": { "order": 2, "type": "color", "text": "Low colour", "value": "#6a7dff" },
+    "color2": { "order": 3, "type": "color", "text": "High colour", "value": "#ff6fb5" },
+    "sensitivity": { "order": 4, "type": "slider", "text": "Sensitivity", "value": 1, "min": 0.3, "max": 3, "step": 0.1 },
+    "glow": { "order": 5, "type": "bool", "text": "Glow", "value": true }
+  }
+}

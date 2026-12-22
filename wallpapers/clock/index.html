@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Clock</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d0f1a;color:#f3f1ec;font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+  .bg{position:fixed;inset:-20%;filter:blur(90px) saturate(120%);opacity:.9}
+  .blob{position:absolute;width:55vmax;height:55vmax;border-radius:50%;mix-blend-mode:screen;animation:drift 60s ease-in-out infinite alternate}
+  .b1{background:#3a3fd1;left:0;top:5%}
+  .b2{background:#c2487a;right:0;top:25%;animation-duration:75s;animation-delay:-20s}
+  .b3{background:#1f8f8a;left:25%;bottom:0;animation-duration:90s;animation-delay:-40s}
+  @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(12vw,-8vh) scale(1.15)}100%{transform:translate(-10vw,10vh) scale(.9)}}
+  .grain{position:fixed;inset:0;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 4px 40px #0006}
+  .time{font-size:min(19vw,34vh);font-weight:200;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+  .time .sec{font-size:.28em;opacity:.55;margin-left:.15em;vertical-align:.25em}
+  .note{margin-top:1.6vh;font-size:min(1.8vw,3vh);font-weight:300;opacity:.6;letter-spacing:.04em}
+  .date{margin-top:2vh;font-size:min(2.6vw,4.4vh);font-weight:300;letter-spacing:.32em;text-transform:uppercase;opacity:.75}
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="grain"></div>
+<div class="wrap">
+  <div class="time"><span id="hm"></span><span class="sec" id="s"></span></div>
+  <div class="date" id="d"></div>
+  <div class="note" id="n"></div>
+</div>
+<script>
+const hm = document.getElementById('hm'), s = document.getElementById('s'), d = document.getElementById('d'), n = document.getElementById('n');
+const P = { format: 'auto', seconds: true, date: true, c1: '#3a3fd1', c2: '#c2487a', c3: '#1f8f8a', message: '' };
+let timeFmt;
+const dateFmt = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+function apply() {
+  const opts = { hour: '2-digit', minute: '2-digit' };
+  if (P.format !== 'auto') opts.hour12 = P.format === '12';
+  timeFmt = new Intl.DateTimeFormat(undefined, opts);
+  s.style.display = P.seconds ? '' : 'none';
+  d.style.display = P.date ? '' : 'none';
+  n.textContent = P.message || '';
+  const col = (v) => window.nightpane ? nightpane.color(v) : v;
+  document.querySelector('.b1').style.background = col(P.c1);
+  document.querySelector('.b2').style.background = col(P.c2);
+  document.querySelector('.b3').style.background = col(P.c3);
+  tick();
+}
+function tick() {
+  const now = new Date();
+  hm.textContent = timeFmt.format(now).replace(/\s?[AP]M$/i, '');
+  s.textContent = String(now.getSeconds()).padStart(2, '0');
+  d.textContent = dateFmt.format(now);
+}
+if (window.nightpane) nightpane.on('properties', (v) => { Object.assign(P, v); apply(); });
+apply();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>

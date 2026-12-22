@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nightpane</title>
+<link rel="icon" href="data:,">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://*.nightpane; media-src https://*.nightpane; frame-src 'self' https://*.nightpane; connect-src 'self'">
+<link rel="stylesheet" href="library/library.css">
+</head>
+<body>
+<section class="stage" id="stage" aria-label="Preview">
+  <div id="live"></div>
+  <canvas id="paint" hidden></canvas>
+  <div class="drape left"></div><div class="drape right"></div>
+  <nav class="bar" aria-label="Sections">
+    <span class="brand">Nightpane</span>
+    <button data-view="wall" aria-current="page">Wallpapers</button>
+    <button data-view="studio">Studio</button>
+    <button data-view="settings">Settings</button>
+    <span class="grow"></span>
+    <button id="pause" aria-pressed="false">Pause</button>
+    <button id="mute" aria-pressed="false">Mute</button>
+  </nav>
+  <div class="caption" id="caption">
+    <h1 id="title"></h1>
+    <p id="about"></p>
+    <div class="actions">
+      <button class="main" id="apply">Set as wallpaper</button>
+      <select id="display" aria-label="Display" hidden></select>
+      <button class="soft" id="customize">Customize</button>
+      <button class="soft" id="animate">Add effects</button>
+      <button class="soft" id="star" aria-pressed="false">Add to playlist</button>
+      <button class="soft" id="steamPage">Open in Steam</button>
+      <button class="soft" id="remove">Remove</button>
+    </div>
+  </div>
+  <div class="empty" id="drop" hidden>
+    <h1>Bring a picture to life</h1>
+    <p>Drop a picture here, or choose one. Then add rain, ripples, wind or light.</p>
+    <button class="main" id="choose">Choose a picture</button>
+  </div>
+  <aside class="props" id="props" hidden aria-label="Customize">
+    <header><h2 id="propsTitle">Customize</h2><button class="soft" id="propsReset">Reset</button><button class="soft" id="propsClose">Close</button></header>
+    <div id="propsBody"></div>
+  </aside>
+</section>
+
+<main id="wall" class="below">
+  <div class="filters">
+    <div class="tabs" id="filters" role="group" aria-label="Show"></div>
+    <input type="search" id="search" placeholder="Search by name" aria-label="Search by name">
+    <button class="soft" id="workshop">Get more from the Workshop</button>
+    <button class="soft" id="addFiles">Add video or picture</button>
+    <button class="soft" id="addFolder">Add web folder</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="none" id="none" hidden></p>
+</main>
+
+<main id="studio" class="below" hidden>
+  <div class="bench">
+    <section class="save">
+      <h2>Start from</h2>
+      <div class="presets" id="presets"></div>
+      <h2>Choose where it happens</h2>
+      <p class="hint">Effects cover the whole picture until you paint the parts you want.</p>
+      <div class="presets" id="brushes">
+        <button data-brush="0" aria-pressed="false">Paint water</button>
+        <button data-brush="1" aria-pressed="false">Paint what sways</button>
+        <button data-brush="2" aria-pressed="false">Paint what is close</button>
+      </div>
+      <div id="brushTools" hidden>
+        <label class="row"><span>Brush size</span><input type="range" id="brushSize" min="10" max="200" value="70"></label>
+        <label class="check"><input type="checkbox" id="erase"> Erase</label>
+        <button class="soft" id="clearPaint">Clear this layer</button>
+      </div>
+      <h2>Save</h2>
+      <label class="row"><span>Name</span><input type="text" id="saveName" maxlength="60"></label>
+      <div class="actions"><button class="main" id="save">Save and set as wallpaper</button><button class="soft" id="other">Choose another picture</button></div>
+      <p class="hint" id="saveNote" role="status"></p>
+    </section>
+    <section class="sliders" id="sliders"></section>
+  </div>
+</main>
+
+<main id="settings" class="below full" hidden>
+  <div class="options">
+    <section>
+      <h2>When to pause</h2>
+      <label class="check"><input type="checkbox" data-key="pauseOnFullscreen"> When a game or app is fullscreen</label>
+      <label class="check"><input type="checkbox" data-key="pauseOnMaximized"> When an app is maximized</label>
+      <label class="check"><input type="checkbox" data-key="pauseOnBattery"> When running on battery</label>
+      <h2>Frame rate</h2>
+      <div class="choice" data-choice="fps"><button data-value="15">15</button><button data-value="30">30</button><button data-value="60">60</button><button data-value="0">No limit</button></div>
+      <p class="hint">Lower is lighter on the graphics card.</p>
+    </section>
+    <section>
+      <h2>Sound</h2>
+      <label class="row"><span>Volume</span><input type="range" min="0" max="100" id="volume"></label>
+      <label class="check"><input type="checkbox" data-key="audioInput"> Let wallpapers react to what is playing</label>
+      <h2>Mouse</h2>
+      <label class="check"><input type="checkbox" data-key="mouseInput"> Let wallpapers follow the mouse on the desktop</label>
+      <h2>Screen</h2>
+      <div class="choice" data-choice="fit"><button data-value="cover">Fill</button><button data-value="contain">Fit</button><button data-value="fill">Stretch</button></div>
+      <label class="check"><input type="checkbox" data-key="span"> Stretch one wallpaper across all displays</label>
+    </section>
+    <section>
+      <h2>Playlist</h2>
+      <label class="check"><input type="checkbox" data-key="playlistEnabled"> Change the wallpaper automatically</label>
+      <label class="row"><span>Every</span><select id="playlistMinutes">
+        <option value="1">minute</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option>
+        <option value="30">30 minutes</option><option value="60">hour</option><option value="180">3 hours</option><option value="1440">day</option></select></label>
+      <label class="check"><input type="checkbox" data-key="playlistShuffle"> Shuffle</label>
+      <button class="soft" id="next">Next wallpaper</button>
+      <p class="hint">Uses the wallpapers in your playlist. If it is empty, uses all of them.</p>
+      <h2>Windows</h2>
+      <label class="check"><input type="checkbox" data-key="startWithWindows"> Start Nightpane with Windows</label>
+      <div class="actions"><button class="soft" id="openFolder">Open wallpapers folder</button><button class="soft" id="refresh">Look for new wallpapers</button></div>
+    </section>
+  </div>
+</main>
+<input type="file" id="file" accept="image/*" hidden>
+<script type="module" src="library/library.js"></script>
+</body>
+</html>

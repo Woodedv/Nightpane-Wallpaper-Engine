@@ -1,0 +1,112 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Constellations</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 30% 20%, #1b2450 0%, #0b1026 45%, #05060f 100%)}
+  canvas{position:fixed;inset:0;width:100%;height:100%}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+let W, H, dpr, stars = [];
+const P = { density: 1, speed: 1, link: 150, hue: 230, mouse: 'repel' };
+const cursor = { x: -9999, y: -9999 };
+let lastDensity = 1;
+if (window.nightpane) {
+  nightpane.on('properties', (v) => {
+    Object.assign(P, v);
+    if (P.density !== lastDensity) { lastDensity = P.density; resize(); }
+  });
+  nightpane.on('mouse', (m) => { cursor.x = m.x; cursor.y = m.y; });
+}
+addEventListener('mousedown', (e) => burst(e.clientX, e.clientY));
+function burst(x, y) {
+  for (const s of stars) {
+    const dx = s.x - x, dy = s.y - y, d = Math.hypot(dx, dy);
+    if (d < 260 && d > 0) { const f = (1 - d / 260) * 160; s.vx += dx / d * f; s.vy += dy / d * f; }
+  }
+}
+
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  c.width = W * dpr; c.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const count = Math.round((W * H) / 9000 * P.density);
+  stars = Array.from({ length: count }, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 9, vy: (Math.random() - 0.5) * 9,
+    r: Math.random() * 1.4 + 0.4,
+    hue: Math.random() * 80 - 40,
+    tw: Math.random() * Math.PI * 2,
+  }));
+}
+addEventListener('resize', resize);
+resize();
+
+let last = performance.now(), t = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now; t += dt;
+  ctx.clearRect(0, 0, W, H);
+
+  const LINK = P.link;
+  for (const s of stars) {
+    // cursor push / pull
+    if (P.mouse !== 'none') {
+      const dx = s.x - cursor.x, dy = s.y - cursor.y, d2 = dx * dx + dy * dy;
+      if (d2 < 180 * 180 && d2 > 1) {
+        const d = Math.sqrt(d2), f = (1 - d / 180) * 240 * dt * (P.mouse === 'attract' ? -1 : 1);
+        s.vx += dx / d * f; s.vy += dy / d * f;
+      }
+    }
+    // ease back to a calm drift
+    const sp = Math.hypot(s.vx, s.vy), calm = 6;
+    if (sp > calm) { s.vx *= 1 - 1.5 * dt; s.vy *= 1 - 1.5 * dt; }
+    s.x += s.vx * dt * P.speed; s.y += s.vy * dt * P.speed;
+    if (s.x < -20) s.x = W + 20; else if (s.x > W + 20) s.x = -20;
+    if (s.y < -20) s.y = H + 20; else if (s.y > H + 20) s.y = -20;
+  }
+
+  // links (grid bucketing keeps this cheap on big screens)
+  const cell = LINK, cols = Math.ceil(W / cell) + 2, grid = new Map();
+  stars.forEach((s, i) => {
+    const k = (Math.floor(s.y / cell) + 1) * cols + Math.floor(s.x / cell) + 1;
+    (grid.get(k) || grid.set(k, []).get(k)).push(i);
+  });
+  ctx.lineWidth = 0.8;
+  for (let i = 0; i < stars.length; i++) {
+    const a = stars[i];
+    const gx = Math.floor(a.x / cell) + 1, gy = Math.floor(a.y / cell) + 1;
+    for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+      const list = grid.get((gy + oy) * cols + gx + ox);
+      if (!list) continue;
+      for (const j of list) {
+        if (j <= i) continue;
+        const b = stars[j];
+        const dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+        if (d2 < LINK * LINK) {
+          const alpha = (1 - Math.sqrt(d2) / LINK) * 0.35;
+          ctx.strokeStyle = `hsla(${P.hue + (a.hue + b.hue) / 2}, 80%, 75%, ${alpha})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+  }
+
+  for (const s of stars) {
+    const tw = 0.65 + 0.35 * Math.sin(t * 1.7 + s.tw);
+    ctx.fillStyle = `hsla(${P.hue + s.hue}, 90%, 85%, ${tw})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

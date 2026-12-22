@@ -1,0 +1,14 @@
+{
+  "name": "Constellations",
+  "description": "Drifting stars that link up when they pass close. They scatter from your cursor; click to make a burst.",
+  "properties": {
+    "density": { "order": 1, "type": "slider", "text": "Star density", "value": 1, "min": 0.3, "max": 2.5, "step": 0.1 },
+    "speed": { "order": 2, "type": "slider", "text": "Drift speed", "value": 1, "min": 0, "max": 4, "step": 0.1 },
+    "link": { "order": 3, "type": "slider", "text": "Link distance", "value": 150, "min": 50, "max": 260, "step": 5 },
+    "hue": { "order": 4, "type": "slider", "text": "Hue", "value": 230, "min": 0, "max": 360, "step": 1 },
+    "mouse": { "order": 5, "type": "combo", "text": "Cursor", "value": "repel", "options": [
+      { "label": "Push stars away", "value": "repel" },
+      { "label": "Pull stars in", "value": "attract" },
+      { "label": "Ignore", "value": "none" } ] }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Clock",
+  "description": "A calm, large clock and date over a slow colour shift",
+  "properties": {
+    "format": { "order": 1, "type": "combo", "text": "Time format", "value": "auto", "options": [
+      { "label": "System default", "value": "auto" }, { "label": "24-hour", "value": "24" }, { "label": "12-hour", "value": "12" } ] },
+    "seconds": { "order": 2, "type": "bool", "text": "Show seconds", "value": true },
+    "date": { "order": 3, "type": "bool", "text": "Show date", "value": true },
+    "c1": { "order": 4, "type": "color", "text": "Colour 1", "value": "#3a3fd1" },
+    "c2": { "order": 5, "type": "color", "text": "Colour 2", "value": "#c2487a" },
+    "c3": { "order": 6, "type": "color", "text": "Colour 3", "value": "#1f8f8a" },
+    "message": { "order": 7, "type": "textinput", "text": "Note under the date", "value": "" }
+  }
+}
